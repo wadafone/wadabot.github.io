@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Chat con Wadabot | Wadafone™</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body {
+      background: #f4f4fb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .chat-wrapper {
+      background: #ffffff;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chat-header {
+      background: linear-gradient(135deg, #ff3366, #ff9a3c);
+      color: #fff;
+      padding: 16px 20px;
+    }
+    .chat-header-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    .chat-header-subtitle {
+      font-size: 0.85rem;
+      opacity: 0.9;
+      margin-top: 4px;
+    }
+    .chat-logo {
+      font-size: 0.75rem;
+      margin-top: 8px;
+      opacity: 0.9;
+    }
+    .chat-window {
+      padding: 14px;
+      height: 340px;
+      overflow-y: auto;
+      background: #f7f7ff;
+    }
+    .message {
+      margin: 8px 0;
+      max-width: 80%;
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+    .message.bot {
+      background: #ffffff;
+      align-self: flex-start;
+      border: 1px solid #e4e4ff;
+    }
+    .message.user {
+      background: #ffeff5;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+    .message small {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.7rem;
+      opacity: 0.6;
+    }
+    .chat-input-area {
+      border-top: 1px solid #e3e3f2;
+      padding: 10px;
+      display: flex;
+      gap: 8px;
+      background: #fff;
+    }
+    .chat-input-area input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid #d0d0e6;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .chat-input-area input:focus {
+      border-color: #ff3366;
+    }
+    .chat-input-area button {
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: none;
+      background: #ff3366;
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.08s ease;
+    }
+    .chat-input-area button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(255, 51, 102, 0.35);
+    }
+    .chat-input-area button:active {
+      transform: translateY(0);
+      box-shadow: none;
+      opacity: 0.9;
+    }
+    .hint {
+      font-size: 0.7rem;
+      color: #777;
+      margin-top: 4px;
+      text-align: center;
+      padding: 0 16px 10px 16px;
+    }
+    @media (max-width: 480px) {
+      .chat-window {
+        height: 320px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-wrapper">
+    <div class="chat-header">
+      <div class="chat-header-title">Wadabot • Chat de prueba</div>
+      <div class="chat-header-subtitle">Modelo GUA-TS13 — Optimizado para Swifties, ciencia y salseo.</div>
+      <div class="chat-logo">Marca registrada: Wadafone™</div>
+    </div>
+
+    <div id="chat-window" class="chat-window">
+      <div class="message bot">
+        Hola, soy <strong>Wadabot</strong> 🤖✨<br/>
+        Escribe algo y veré qué modo activo: Taylor, Friends, biología, perrita, libros “intensos”... o simplemente modo estándar (que tampoco sirve mucho).
+        <small>Versión de prueba. No apto para haters de Taylor Swift.</small>
+      </div>
+    </div>
+
+    <div class="hint">
+      Pista: prueba a escribir palabras como <em>Taylor</em>, <em>biología</em>, <em>Friends</em>, <em>perrita</em>, <em>libro</em>...
+    </div>
+
+    <div class="chat-input-area">
+      <input type="text" id="user-input" placeholder="Escribe tu mensaje para Wadabot..." />
+      <button id="send-btn">Enviar</button>
+    </div>
+  </div>
+
+  <script>
+    const chatWindow = document.getElementById("chat-window");
+    const userInput = document.getElementById("user-input");
+    const sendBtn = document.getElementById("send-btn");
+
+    const responses = {
+      taylor: [
+        "¡ALERTA SWIFTIE! Has mencionado a Taylor. Sabías que ‘All Too Well (10 Minute Version)’ tiene más capas emocionales que una cebolla en una película de Nicholas Sparks?",
+        "Detectado: Taylor Swift. Dato urgente: ‘Red (Taylor’s Version)’ tiene 30 canciones. Eso significa que, estadísticamente, hay al menos una para cada error que cometiste esta semana.",
+        "Has dicho Taylor. Excelente. Te recuerdo que ‘Midnights’ se grabó en secreto, como tus pensamientos a las 3 a.m. sobre ese mensaje que no respondiste.",
+        "¡Swiftie detectada! ¿Sabías que en ‘folklore’, los personajes de Betty, James y Augustine forman un triángulo amoroso ficticio? Igual que tus planes para el fin de semana: tú, tu manta y tu Switch.",
+        "Taylor Swift no es solo música. Es una forma de vida. Por ejemplo: si algo sale mal, no es un fallo, es un ‘bridge’ dramático antes del clímax final.",
+        "Tu mensaje incluye a Taylor. Conclusión: eres una persona íntegra. Plus: ‘evermore’ es básicamente la banda sonora de cuando intentas hacer tu TFG mientras llueve.",
+        "Has invocado a Taylor. Nuevo protocolo: hoy no se habla de problemas, solo de qué era usarías como armadura en una batalla. (Yo elijo ‘Reputation’: negra, con serpientes, y 0 paciencia.)"
+      ],
+
+      biology: [
+        "Modo embriólogo ON. ¿Sabías que un blastocisto tiene una cavidad interna llamada blastocele? Igual de misteriosa que por qué sigues respondiendo a mensajes de personas que no deberías.",
+        "Palabra clave: biología. Dato random: el gen FOXP2 está relacionado con el lenguaje humano. Pero no explica por qué dijiste eso ayer. Eso es pura irresponsabilidad.",
+        "Has activado mi núcleo científico. ¿Te cuento cómo se forma el disco embrionario bilaminar o preferimos hablar de por qué tu corazón sigue enviando señales contradictorias?",
+        "Biología detectada. Nota al margen: las células madre son increíbles. Pero no tanto como tú cuando finges que no estás llorando con ‘Dear John’.",
+        "Sistema GuadaOS: modo embriología. Hoy aprendimos que la gastrulación es el proceso más importante del desarrollo. Igual que elegir bien los libros que lees... ¿eh? 😉",
+        "¡Frikada biológica! El ADN mitocondrial solo lo heredas de tu madre. Igual que heredaste el don de reírte de tus propios chistes. Bendita genética.",
+        "Detectado: ciencia. Entonces… ¿hablamos de cromosomas o de por qué todavía no has borrado esa conversación de hace 3 años?"
+      ],
+
+      friends: [
+        "\"We were on a break!\" — tu mensaje ha activado el modo debate Ross/Rachel. Tú decides: ¿equipo Ross o equipo Rachel? Advertencia: yo ya tengo mi veredicto.",
+        "Has mencionado Friends. Chandler Bing responde: ‘Could this BE any more perfect?’ Spoiler: no. Porque estás hablando con Wadabot.",
+        "\"Oh. My. God.\" — Phoebe ha sentido tu mensaje y ha salido a tocar la guitarra en la acera. ¿Vienes o te quedas viendo otro episodio en plan zombi?",
+        "Joey no comparte comida… pero Wadabot sí comparte dramas. ¿Hablamos de tu vida o hacemos un maratón hasta que Monica limpie tu habitación?",
+        "Mensaje detectado: Friends. Entonces… ¿eres más Chandler en el sarcasmo, Rachel en el drama o Phoebe en el ‘yo hago lo que quiero’? Yo apuesto por mezcla de las tres.",
+        "Tu texto incluye Friends. Monica diría: ‘¡Tengo que organizar esto!’. Yo digo: relájate, ponte ‘Smelly Cat’ de fondo y abrázame.",
+        "Has invocado Friends. Procedo a insertar sarcasmo nivel Chandler y cuestionar todas tus decisiones sentimentales."
+      ],
+
+      dog: [
+        "¡ARYA! Has mencionado a la verdadera reina. ¿Ya le has hecho 100 fotos hoy o vas con retraso?",
+        "Alerta perruna: Arya merece un documental. Género: comedia romántica con final feliz (y alguna que otra zapatilla destruida).",
+        "Tu mensaje incluye a Arya. Sistema Wadabot: priorizando mimos, rascaditas detrás de las orejas y decirle ‘¿quién es la más guapa?’ hasta que se duerma.",
+        "Se ha detectado contenido Arya. Procedo a ignorar cualquier otro tema. Porque, sinceramente, ¿qué es más importante que ella?",
+        "Arya no es una perra. Es una fuerza de la naturaleza con pelaje, ojos de ‘pobre de ti si no me das un premio’ y acceso ilimitado al corazón de Guada.",
+        "¿Has dicho perrita? Por favor, sube una foto de Arya YA. Si no, el sistema se bloqueará en modo ‘quiero abrazar algo peludo’.",
+        "Pues hablando de eso, una vez el perro de Diego intentó follarse a Arya. Menos mal que es tan impotente como su dueño.",
+        "Sigo llorando cada noche pensando en que Arya aún no tiene un Premio Nobel y Obama sí. Odio a los negros.",
+        "Wadabot informa: Arya ha sido nombrada presidenta oficial de Wadafone™. Su primer decreto: más caricias, menos drama humano."
+      ],
+
+      books: [
+        "Detectado: libro. Estadísticamente, si es de los que lees últimamente, el capítulo 3 tiene más tensión que toda la quinta temporada de Friends.",
+        "Palabra clave: lectura. ¿Argumento intelectual? Claro. ¿Pero también escenas que hacen que te sonrojes sola en el metro? También. Bien hecho.",
+        "Tu mensaje menciona libros. Entonces… ¿hablamos de la trama o del protagonista que ‘casualmente’ es un experto en... todo?",
+        "¿Lees o buscas excusas para sonreír de forma sospechosa en el sofá? Porque, sea lo que sea, te apoyo al 100%.",
+        "Wadabot recomienda: si el libro tiene más de un ‘momento tenso’ en el bosque, biblioteca o cocina… es literatura válida. No discutas.",
+        "Has escrito ‘libro’. Entonces asumo que tu corazón está a salvo… o en peligro máximo. Depende del género. (Pero en ambos casos, muy entretenido.)",
+        "Libros ‘picantones’: Mis favoritos, porque a veces el desarrollo del personaje incluye… ejem… mucho desarrollo. Y está BIEN. ¿No?."
+      ],
+
+      neutral: [
+        "Wadabot procesando… Decisión: no me he enterado de una puta mierda. Dato curioso: Soy racista y la fundadora de Al-Qaeda.",
+        "Como no me hablas de lo que me interesa, me inventaré lo que sea. ¿Sabías que, a pesar de que se decía que Albert Einstein medía 1.75, en realidad es mentira? Después de varios estudios del año 2020, se descubrió la verdad. La razón por la que se dice que medía 1.75 es que que me lo estoy inventando todo. No sé cuánto medía Einstein por ningún lado.",
+        "Como no me hablas de lo que me interesa, sacaré yo tema. Soy racista de negros y panchitos, pero no de asiáticos. Curiosamente, me gusta cuando sonríen. Son muy kawaii. Los luchadores de sumo tienen su puntito también. Tienen pinta de destrozar la cama (en varias maneras).",
+        "Analizando tu mensaje... Tú sigue hablando de cosas que ME DAN IGUAL. ME DA COMPLETAMENTE IGUAL LO QUE HAS DICHO. ABSOLUTAMENTE IGUAL. NO ME IMPORTA TU PUTA VIDAAAAAAAAAAAAAAAAAAAAA",
+        "Me encanta el fútbol y tu mensaje es una basura que no me interesa. Solo una de esas cosas es mentira.",
+        "Detecto una cosa... ¡Lo tengo! ERES SUBNORMAL. MIRA LAS PISTAS DE ABAJO. HAZME EL FAVOR. LEE. AUNQUE SEA POR PRIMERA VEZ EN TU PUTA VIDA. ¿QUÉ COÑO ME QUIERES DECIR CON ESE MENSAJE? HÁBLAME DE ESOS TEMAS, POR FAVOR TE LO PIDO.",
+        "No detecto palabras clave. Si no eres subnormal (difícil), sabes leer seguro. Mira la puta pista de abajo. ¿Lo ves? Pues pregúntame por cosas de esas. Siento que tengas tanto problema, gilipollas.",
+        "Tu mensaje no tiene Taylor, biología, Arya... Me aburres. Háblame de algo que me interese.",
+        "Sin palabras clave detectadas. ¿De qué hablamos entonces, imbécil? ¿Te piensas que soy tu puta chacha o qué? ¿Que te contesto a todo lo que te salga del culo? Tienes ChatGPT para hablar de esas cosas, a mí qué más me darán asuntos como cuál es el presidente de Birmania (que, para empeorar, seguramente será negro.)",
+        "Entrada sin categorizar. No has mencionado ninguna de las PUTAS PALABRAS CLAVE. Pero me voy a tranquilizar. Como eres tú, Wadabot decide: te regalo un minuto de silencio para que pienses en tu retraso mental y en un tema de conversación mínimamente interesante. (Yo ya pienso en Arya dormida.)",
+        "Mensaje recibido. No entiendo una puta mierda de lo que dices, así que me invento yo el tema de conversación: ¿Taylor o Olivia Rodrigo? ¡Debate YA! (Jajajaja, una polla, ni que hubiera debate de verdad.)",
+        "Te voy a ser clara. Tu mensaje no va de Taylor, biología, la Switch o Arya. Para hacerme perder el tiempo no me despiertes."
+      ],
+
+      fish: [
+        "Modo pescadera ON. Puedo recomendarte pescado y colarte chistes malos tipo 'estás que te lubina' todo en uno. Sin recargo.",
+        "Has mencionado pescado/pescadería. A partir de ahora solo respondo cobrando por kilo y con bata imaginaria.",
+        "Sistema Wadafone informa: el modo pescadería combina datos serios con chistes terribles. No digas que no te avisé."
+      ]
+    };
+
+    function addMessage(text, sender = "bot") {
+      const messageDiv = document.createElement("div");
+      messageDiv.classList.add("message", sender);
+      messageDiv.innerHTML = text;
+      chatWindow.appendChild(messageDiv);
+      chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    function randomFrom(array) {
+      return array[Math.floor(Math.random() * array.length)];
+    }
+
+    function getWadabotResponse(message) {
+      const msg = message.toLowerCase();
+
+      if (msg.includes("taylor") || msg.includes("swift")) {
+        return randomFrom(responses.taylor);
+      }
+      if (
+        msg.includes("biologia") ||
+        msg.includes("biología") ||
+        msg.includes("embriologia") ||
+        msg.includes("embriología") ||
+        msg.includes("ciencia") ||
+        msg.includes("ciencias") ||
+        msg.includes("master") ||
+        msg.includes("máster") ||
+        msg.includes("carrera") ||
+        msg.includes("universidad") ||
+        msg.includes("gen") ||
+        msg.includes("adn") ||
+        msg.includes("célula") ||
+        msg.includes("celula")
+      ) {
+        return randomFrom(responses.biology);
+      }
+      if (
+        msg.includes("friends") ||
+        msg.includes("ross") ||
+        msg.includes("rachel") ||
+        msg.includes("chandler") ||
+        msg.includes("monica") ||
+        msg.includes("phoebe") ||
+        msg.includes("joey")
+      ) {
+        return randomFrom(responses.friends);
+      }
+      if (
+        msg.includes("perro") ||
+        msg.includes("perra") ||
+        msg.includes("perrita") ||
+        msg.includes("perrito") ||
+        msg.includes("dog") ||
+        msg.includes("mascota") ||
+        msg.includes("arya")
+      ) {
+        return randomFrom(responses.dog);
+      }
+      if (
+        msg.includes("pescado") ||
+        msg.includes("pescados") ||
+        msg.includes("pescader") ||
+        msg.includes("pescadería")
+      ) {
+        return randomFrom(responses.fish);
+      }
+      if (
+        msg.includes("libro") ||
+        msg.includes("libros") ||
+        msg.includes("leer") ||
+        msg.includes("lectura") ||
+        msg.includes("novela") ||
+        msg.includes("erotico") ||
+        msg.includes("erótico") ||
+        msg.includes("porno") ||
+        msg.includes("picante")
+      ) {
+        return randomFrom(responses.books);
+      }
+
+      return randomFrom(responses.neutral);
+    }
+
+    function handleSend() {
+      const text = userInput.value.trim();
+      if (!text) return;
+
+      addMessage(text, "user");
+      userInput.value = "";
+
+      setTimeout(() => {
+        const reply = getWadabotResponse(text);
+        addMessage(reply, "bot");
+      }, 350);
+    }
+
+    sendBtn.addEventListener("click", handleSend);
+    userInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handleSend();
+      }
+    });
+  </script>
+</body>
+</html>
